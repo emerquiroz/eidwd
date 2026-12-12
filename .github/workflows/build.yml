@@ -1,0 +1,40 @@
+name: Build ZeroPingVisuals
+
+on:
+  push:
+    paths:
+      - "zeropingvisuals-source.zip"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Extract mod source
+        run: |
+          mkdir source
+          unzip -q zeropingvisuals-source.zip -d source
+
+      - name: Build Fabric mod
+        working-directory: source/zeropingvisuals
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --no-daemon
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeroPingVisuals-1.0.0
+          path: source/zeropingvisuals/build/libs/zeropingvisuals-*.jar
+          if-no-files-found: error
